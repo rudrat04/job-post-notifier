@@ -30,6 +30,14 @@ describe("titles", () => {
     "GTM Strategy Manager",
     "GTM Operations Lead",
     "Go-To-Market Manager",
+    "GTM",
+    "Founding GTM",
+    "Founding GTM Hire",
+    "GTM Associate",
+    "GTM Executive",
+    "GTM Manager - India",
+    "Go to Market Associate",
+    "Founding Business & GTM Lead",
     "Product Marketing Manager",
     "Associate Product Marketing Manager",
     "PMM, Growth",
@@ -48,7 +56,7 @@ describe("titles", () => {
     "Account Executive",
     "Founding Account Executive",
     "Associate Account Executive",
-    "Enterprise Account Executive",
+    "SMB Account Executive",
     "Fractional GTM Lead",
     "Fractional Chief of Staff",
   ])("keeps %s", (title) => {
@@ -60,6 +68,14 @@ describe("titles", () => {
     "Senior Product Marketing Manager",
     "Sr. Revenue Operations Manager",
     "Senior Account Executive",
+    "Enterprise Account Executive",
+    "Account Executive - Enterprise",
+    "Strategic Account Executive, Defence",
+    "Named Account Executive - Automotive Industry",
+    "Territory Account Executive - IT/ITES",
+    "Mid-Market Account Executive",
+    "Walk-in || Account Executive",
+    "Strategy Manager III",
     "Revenue Operations Analyst",
     "RevOps Manager",
     "Marketing Operations Manager",
@@ -117,6 +133,11 @@ describe("titles", () => {
     expect(d("Minimum 7 years in RevOps")).toBeNull();
     expect(d("At least 4 years")).toBeNull();
     expect(d("3+ years of experience")).toBeNull();
+    expect(d("7 plus years of professional experience in Sales")).toBeNull();
+    expect(d("You have about three years of consulting experience")).toBeNull();
+    expect(d("6–10 years in sales, including 2+ years of closing")).toBeNull();
+    expect(d("one to three years of related experience")).not.toBeNull();
+    expect(d("Sabbatical after two years; founded 15 years ago")).not.toBeNull();
     expect(d("1-3 years of experience")).not.toBeNull();
     expect(d("2-5 years of experience")).not.toBeNull();
     expect(d("2+ years of experience")).not.toBeNull();
@@ -127,6 +148,15 @@ describe("titles", () => {
     const d = (description: string) => match(job("Account Executive", "Ahmedabad", { description }));
     expect(d("Maintain books in Tally, file GST returns and handle TDS")).toBeNull();
     expect(d("Own the full sales cycle with mid-market SaaS buyers")).not.toBeNull();
+  });
+
+  it("drops jobs whose stated pay is below the floor", () => {
+    const pay = (salary: Job["salary"]) => match(job("Account Executive", "Mumbai", { salary }));
+    expect(pay({ min: 240000, max: 300000, currency: "INR", interval: "yearly" })).toBeNull();
+    expect(pay({ min: 20000, max: 30000, currency: "INR", interval: "monthly" })).toBeNull();
+    expect(pay({ min: 500000, max: 900000, currency: "INR", interval: "yearly" })).not.toBeNull();
+    expect(pay({ min: 50000, max: 60000, currency: "USD", interval: "yearly" })).not.toBeNull();
+    expect(pay(undefined)).not.toBeNull();
   });
 
   it("reads required experience from Naukri links", () => {

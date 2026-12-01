@@ -28,6 +28,16 @@ export interface Job {
   source: Source;
   postedAt?: string;
   description?: string;
+  /** Pay as the board states it, when it does. */
+  salary?: Salary;
+}
+
+export interface Salary {
+  min?: number;
+  max?: number;
+  /** ISO code, e.g. "INR", "USD". */
+  currency?: string;
+  interval?: "yearly" | "monthly" | "weekly" | "daily" | "hourly";
 }
 
 export interface MatchedJob extends Job {

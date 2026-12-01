@@ -149,3 +149,19 @@ describe("remote boards", () => {
     expect(j).toMatchObject({ source: "jobicy", location: "Remote (France, Germany)", remote: true });
   });
 });
+
+describe("pay", () => {
+  it("reads JobSpy pay fields", async () => {
+    const { parseJobspyLines } = await import("../src/sources/jobspy");
+    const [j] = parseJobspyLines(
+      JSON.stringify({ site: "naukri", title: "Account Executive", company: "Aditi", location: "Navi Mumbai", job_url: "https://naukri.com/1", min_amount: 240000, max_amount: 300000, currency: "INR", interval: "yearly" }),
+    );
+    expect(j.salary).toEqual({ min: 240000, max: 300000, currency: "INR", interval: "yearly" });
+  });
+
+  it("annualises pay and ignores empty amounts", async () => {
+    const { toSalary, yearlyMax } = await import("../src/sources/salary");
+    expect(yearlyMax(toSalary(20000, 30000, "inr", "month")!)).toBe(360000);
+    expect(toSalary(null, null, "INR", "yearly")).toBeUndefined();
+  });
+});

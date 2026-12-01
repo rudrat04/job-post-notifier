@@ -1,6 +1,7 @@
 import { contentId } from "../dedupe";
 import { htmlToText, request } from "../http";
-import type { Job, Source } from "../types";
+import type { Job, Salary, Source } from "../types";
+import { toSalary } from "./salary";
 
 const REMOTE = /\b(?:remote|work from home|work-from-home|wfh)\b/i;
 
@@ -13,6 +14,7 @@ export interface Raw {
   postedAt?: string;
   description?: string;
   remote?: boolean;
+  salary?: Salary;
 }
 
 export function toJob(source: Source, r: Raw): Job {
@@ -32,6 +34,7 @@ export function toJob(source: Source, r: Raw): Job {
     source,
     postedAt: r.postedAt,
     description,
+    ...(r.salary ? { salary: r.salary } : {}),
   };
 }
 
@@ -56,6 +59,10 @@ interface LegacyJSearchResponse {
     job_apply_link: string;
     job_posted_at_datetime_utc?: string;
     job_location?: string;
+    job_min_salary?: number | null;
+    job_max_salary?: number | null;
+    job_salary_currency?: string | null;
+    job_salary_period?: string | null;
   }[];
 }
 
@@ -100,6 +107,7 @@ export async function searchJSearch(
       postedAt: r.job_posted_at_datetime_utc,
       description: r.job_description,
       remote: r.job_is_remote,
+      salary: toSalary(r.job_min_salary, r.job_max_salary, r.job_salary_currency, r.job_salary_period),
     }),
   );
 }

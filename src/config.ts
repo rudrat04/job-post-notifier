@@ -38,6 +38,11 @@ const filtersSchema = z
    * description ("5+ years", "4-6 years") and from Naukri links ("8-to-13-years"). 0 = off.
    */
   max_experience_years: z.number().nonnegative().default(0),
+  /**
+   * Drop jobs whose stated pay tops out below this, per year, keyed by currency
+   * ({ INR: 600000 }). Jobs with no stated pay, or pay in another currency, are kept.
+   */
+  min_salary: z.record(z.string(), z.number().nonnegative()).default({}),
   /** If non-empty, the title or description must match at least one. */
   include_keywords: z.array(z.string()).default([]),
   /** Drop jobs posted more than this many days ago. Omit or set 0 to disable. */

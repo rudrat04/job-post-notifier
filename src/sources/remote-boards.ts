@@ -1,6 +1,7 @@
 import { getJson } from "../http";
 import type { Job } from "../types";
 import { toJob } from "./aggregators";
+import { toSalary } from "./salary";
 
 /**
  * Free remote-job boards with public JSON APIs and no key. Every job on them is
@@ -51,6 +52,10 @@ interface HimalayasJob {
   /** Countries the hire must be in; empty means anywhere. */
   locationRestrictions?: string[];
   description?: string;
+  minSalary?: number | null;
+  maxSalary?: number | null;
+  currency?: string | null;
+  salaryPeriod?: string | null;
 }
 
 /** One page (20 jobs) of Himalayas search per query, newest first. */
@@ -68,6 +73,7 @@ export async function searchHimalayas(query: string): Promise<Job[]> {
       postedAt: Number.isFinite(secs) && secs > 0 ? new Date(secs * 1000).toISOString() : undefined,
       description: r.description,
       remote: true,
+      salary: toSalary(r.minSalary, r.maxSalary, r.currency, r.salaryPeriod),
     });
   });
 }

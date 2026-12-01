@@ -66,6 +66,13 @@ exclude_title:
   - staff (?:engineer|product|software|data|designer|manager)
   - head of
   - director
+  # level III and up ("Strategy Manager III")
+  - (?:iii|iv)
+  # account executive segments that want 5+ years of closing
+  - (?:enterprise|strategic|named|major|key|global|mid[- ]?market|territory|corporate|federal|public sector)\b.*\baccount executive
+  - account executive\b.*\b(?:enterprise|strategic|named|major|key|global|mid[- ]?market|territory|corporate|federal|public sector)
+  # walk-in drives are high-volume clerical and sales-floor hiring
+  - walk[- ]?in
   - vp
   - vice president
   - avp
@@ -126,6 +133,11 @@ max_experience_years: 2
 
 # If set, the title or description must mention at least one of these.
 include_keywords: []
+
+# Drop jobs whose stated pay tops out below this per year, by currency. Naukri,
+# JSearch and Himalayas often state pay; jobs with no stated pay are kept.
+min_salary:
+  INR: 600000   # ₹6 LPA
 
 # Only keep jobs posted within the last N days (0 = no limit). Dates come from the
 # job board; Workable only gives a calendar date, so it can lag by up to a day.

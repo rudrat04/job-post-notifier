@@ -3,6 +3,7 @@ import { access } from "node:fs/promises";
 import { promisify } from "node:util";
 import { contentId } from "../dedupe";
 import type { Job } from "../types";
+import { toSalary } from "./salary";
 
 const run = promisify(execFile);
 
@@ -15,6 +16,10 @@ interface JobspyRow {
   is_remote?: boolean;
   job_url?: string;
   description?: string;
+  min_amount?: number | null;
+  max_amount?: number | null;
+  currency?: string | null;
+  interval?: string | null;
 }
 
 /** Finds the JobSpy CLI: $JOBSPY_BIN, then ./.venv, then PATH. Returns null if it isn't installed. */
@@ -55,6 +60,7 @@ export function parseJobspyLines(stdout: string): Job[] {
       remote,
       url: r.job_url,
       source: "jobspy",
+      salary: toSalary(r.min_amount, r.max_amount, r.currency, r.interval),
       postedAt: r.date_posted,
       description: r.description,
     });

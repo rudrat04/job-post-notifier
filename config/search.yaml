@@ -3,6 +3,10 @@
 # title, location, experience and age filters in filters.yaml.
 queries:
   - gtm
+  - founding gtm
+  - go to market
+  - gtm associate
+  - gtm manager
   - gtm engineer
   - product marketing
   - strategy and operations
@@ -35,6 +39,8 @@ remote_boards:
   jobicy: true
   queries:
     - gtm
+    - founding gtm
+    - go to market
     - gtm engineer
     - product marketing
     - chief of staff
@@ -49,6 +55,8 @@ remote_boards:
 # Dry runs and bootstrap runs skip JSearch, and failed requests are not retried.
 jsearch:
   queries:
+    - gtm
+    - founding gtm
     - gtm engineer
     - chief of staff
     - founders office
@@ -67,6 +75,8 @@ jobspy:
   sites: [linkedin, naukri, indeed]
   queries:
     - gtm
+    - founding gtm
+    - go to market
     - gtm engineer
     - strategy operations
     - product marketing
