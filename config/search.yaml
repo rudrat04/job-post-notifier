@@ -8,6 +8,10 @@ queries:
   - gtm associate
   - gtm manager
   - gtm engineer
+  - growth
+  - growth manager
+  - growth marketing
+  - growth associate
   - product marketing
   - strategy and operations
   - corporate strategy
@@ -42,6 +46,8 @@ remote_boards:
     - founding gtm
     - go to market
     - gtm engineer
+    - growth
+    - growth marketing
     - product marketing
     - chief of staff
     - founders office
@@ -58,6 +64,7 @@ jsearch:
     - gtm
     - founding gtm
     - gtm engineer
+    - growth manager
     - chief of staff
     - founders office
     - product marketing
@@ -78,6 +85,7 @@ jobspy:
     - founding gtm
     - go to market
     - gtm engineer
+    - growth
     - strategy operations
     - product marketing
     - chief of staff

@@ -26,6 +26,11 @@ titles:
   # Product marketing
   - product marketing
   - pmm
+  # Growth ("Growth Manager", "Growth Marketing Associate", "Growth & Strategy Lead")
+  - growth (?:manager|associate|analyst|lead|marketer|marketing|hacker|strategist|specialist|partner|product manager|pm|operations|ops|executive)
+  - growth (?:&|and) (?:strategy|marketing|partnerships|operations|ops|analytics)
+  - (?:strategy|marketing|partnerships) (?:&|and) growth
+  - (?:associate|analyst|manager|lead|marketer)\s*[,\-–|]\s*growth
   # Account executive (startup or enterprise; "Senior" ones are dropped below)
   - account executive
 
@@ -71,6 +76,8 @@ exclude_title:
   # account executive segments that want 5+ years of closing
   - (?:enterprise|strategic|named|major|key|global|mid[- ]?market|territory|corporate|federal|public sector)\b.*\baccount executive
   - account executive\b.*\b(?:enterprise|strategic|named|major|key|global|mid[- ]?market|territory|corporate|federal|public sector)
+  # "growth" in sales-floor and account-management titles
+  - (?:business|sales|customer|client|channel|revenue) growth
   # walk-in drives are high-volume clerical and sales-floor hiring
   - walk[- ]?in
   - vp
