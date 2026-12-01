@@ -57,19 +57,13 @@ function renderText(groups: Map<string, MatchedJob[]>): string[] {
   ]);
 }
 
-const FREELANCE_HEADING = "Freelance, contract & fractional";
-
 export function buildDigest(jobs: MatchedJob[], failures: SourceFailure[], now = new Date()) {
   const when = now.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", hour12: true, timeZone: TZ });
   const subject = `${jobs.length} new role${jobs.length === 1 ? "" : "s"} — ${when.replace(/,/, "")}`;
-  const freelance = groupByCompany(jobs.filter((j) => j.freelance));
-  const groups = groupByCompany(jobs.filter((j) => !j.freelance));
-  const section = (title: string) =>
-    `<h2 style="margin:28px 0 4px;font-size:17px;border-bottom:2px solid #1a1a1a;padding-bottom:4px">${esc(title)}</h2>`;
+  const groups = groupByCompany(jobs);
 
   const html = `<!doctype html><html><body style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#1a1a1a;max-width:640px;margin:0 auto;padding:16px">
 <h2 style="margin:0 0 16px">${esc(subject)}</h2>
-${freelance.size ? `${section(FREELANCE_HEADING)}\n${renderHtml(freelance)}\n${groups.size ? section("Jobs") : ""}` : ""}
 ${renderHtml(groups)}
 ${
   failures.length
@@ -81,7 +75,6 @@ ${
   const text = [
     subject,
     "",
-    ...(freelance.size ? [`== ${FREELANCE_HEADING} ==`, "", ...renderText(freelance), ...(groups.size ? ["== Jobs ==", ""] : [])] : []),
     ...renderText(groups),
     ...(failures.length ? [failureNote(failures)] : []),
   ].join("\n");

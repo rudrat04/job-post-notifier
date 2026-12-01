@@ -28,11 +28,13 @@ With `onboarding@resend.dev` as the sender, Resend only delivers to the address 
 - **Workable** covers every company hiring through Workable. It needs no key.
 - **JSearch** (`RAPIDAPI_KEY`) is an aggregator on RapidAPI. Add the key to `.env` and to the GitHub secrets; without it the source is skipped with a note in the log. The Basic plan allows 200 requests a month, so each run makes at most 3 and rotates through the JSearch queries. Dry runs skip it.
 
+- **Remote boards** (`remote_boards` in `config/search.yaml`) need no key: **Remotive** is fetched once per run, since it asks for at most about 4 calls a day (its free feed is small and 24 hours late), while **Himalayas** and **Jobicy** are searched once per query. Every job on them is remote, so they bring in remote roles from anywhere. Both Remotive and Jobicy ask to be credited with a link back, which the digest does by linking to their job pages.
+
 - **JobSpy** scrapes LinkedIn, Naukri and Indeed through the open-source [JobSpy](https://github.com/speedyapply/JobSpy) CLI, pinned to 1.4.0. Locally, install it with `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`. These sites forbid scraping and may block GitHub's servers; a blocked site is listed under "couldn't check" and the rest of the run carries on.
 
 The same role found on several sites is emailed once, matched on company and title.
 
-Freelance, contract and fractional roles (a title with a word like "fractional", "contract" or "freelance" plus a GTM, RevOps, CRM or automation word, set under `freelance:` in `config/filters.yaml`) are listed in their own section at the top of the email. They skip the location, seniority and experience rules, since that work is usually remote.
+Remote jobs are kept wherever they are based (`remote_any_region` in `config/filters.yaml`), and JobSpy also runs each query as a remote search in every place under `remote_where` in `config/search.yaml`. Freelance and contract titles are dropped; fractional ones that match a title rule (like "Fractional GTM Lead") are kept.
 
 For employers' own boards, `npm run discover` reads company names from `config/candidates.txt`, finds which have a Greenhouse, Lever, Ashby or Workable board with a job in your locations, and writes them to `config/discovered.yaml`, which the daily run also checks. It takes about 10 minutes.
 

@@ -33,31 +33,24 @@ describe("titles", () => {
     "Product Marketing Manager",
     "Associate Product Marketing Manager",
     "PMM, Growth",
-    "Revenue Operations Analyst",
-    "RevOps Manager",
-    "Operations Manager, Revenue",
-    "Marketing Automation Specialist",
-    "Marketing Operations Manager",
     "Growth Engineer",
     "Automation Engineer, Sales",
-    "Growth Operations Associate",
     "Strategy Associate",
-    "HubSpot Specialist",
-    "CRM Manager",
+    "Strategy & Special Projects Associate",
+    "Strategy & Operations Associate",
     "CEO's Office Associate",
     "Associate, Office of the MD",
-    "Entrepreneur in Residence",
     "Deputy Chief of Staff",
-    "BizOps Analyst",
     "Strategy & Planning Associate",
     "Corporate Strategy Analyst",
     "Business Strategy Associate",
     "Strategy Manager",
-    "Business Generalist",
-    "Generalist - New Initiatives",
-    "0 to 1 Associate",
-    "Expansion Manager",
-    "Growth Associate",
+    "Account Executive",
+    "Founding Account Executive",
+    "Associate Account Executive",
+    "Enterprise Account Executive",
+    "Fractional GTM Lead",
+    "Fractional Chief of Staff",
   ])("keeps %s", (title) => {
     expect(match(job(title, "Mumbai"))).not.toBeNull();
   });
@@ -66,6 +59,23 @@ describe("titles", () => {
     "Software Engineer",
     "Senior Product Marketing Manager",
     "Sr. Revenue Operations Manager",
+    "Senior Account Executive",
+    "Revenue Operations Analyst",
+    "RevOps Manager",
+    "Marketing Operations Manager",
+    "Marketing Automation Specialist",
+    "Business Operations Associate",
+    "BizOps Analyst",
+    "CRM Manager",
+    "HubSpot Specialist",
+    "Business Generalist",
+    "0 to 1 Associate",
+    "Growth Associate",
+    "Expansion Manager",
+    "Entrepreneur in Residence",
+    "Special Projects Manager",
+    "Freelance GTM Engineer",
+    "Account Executive (Contract)",
     "Growth Marketing Intern",
     "VP Growth",
     "Head of Growth",
@@ -99,21 +109,28 @@ describe("titles", () => {
     expect(match(job(title, "Mumbai"))).toBeNull();
   });
 
-  it("drops jobs asking for more than 3 years", () => {
-    const d = (description: string) => match(job("RevOps Manager", "Mumbai", { description }));
+  it("drops jobs asking for more than 2 years", () => {
+    const d = (description: string) => match(job("Chief of Staff", "Mumbai", { description }));
     expect(d("You have 6+ years of experience in sales ops")).toBeNull();
     expect(d("5-8 years of experience")).toBeNull();
     expect(d("4 to 6 years in RevOps")).toBeNull();
     expect(d("Minimum 7 years in RevOps")).toBeNull();
     expect(d("At least 4 years")).toBeNull();
+    expect(d("3+ years of experience")).toBeNull();
     expect(d("1-3 years of experience")).not.toBeNull();
     expect(d("2-5 years of experience")).not.toBeNull();
     expect(d("2+ years of experience")).not.toBeNull();
     expect(d("No experience stated")).not.toBeNull();
   });
 
+  it("drops accounting jobs titled Account Executive", () => {
+    const d = (description: string) => match(job("Account Executive", "Ahmedabad", { description }));
+    expect(d("Maintain books in Tally, file GST returns and handle TDS")).toBeNull();
+    expect(d("Own the full sales cycle with mid-market SaaS buyers")).not.toBeNull();
+  });
+
   it("reads required experience from Naukri links", () => {
-    const u = (url: string) => match(job("RevOps Manager", "Mumbai", { url }));
+    const u = (url: string) => match(job("Chief of Staff", "Mumbai", { url }));
     expect(u("https://www.naukri.com/job-listings-revops-acme-mumbai-8-to-13-years-211")).toBeNull();
     expect(u("https://www.naukri.com/job-listings-revops-acme-mumbai-1-to-3-years-211")).not.toBeNull();
   });
@@ -132,6 +149,9 @@ describe("locations", () => {
     ["Remote", true],
     ["Remote, Anywhere", true],
     ["Remote - APAC", true],
+    ["Remote (US)", true],
+    ["Remote - EMEA", true],
+    ["London, UK", true],
   ])("keeps %s", (location, remote) => {
     expect(match(job("Chief of Staff", location, { remote }))).not.toBeNull();
   });
@@ -140,8 +160,7 @@ describe("locations", () => {
     ["Delhi", false],
     ["Hyderabad", false],
     ["San Francisco", false],
-    ["Remote (US)", true],
-    ["Remote - EMEA", true],
+    ["London, UK", false],
     ["India", false],
   ])("drops %s", (location, remote) => {
     expect(match(job("Chief of Staff", location, { remote }))).toBeNull();
@@ -167,39 +186,5 @@ describe("recency", () => {
 
   it("keeps undated jobs when keep_undated is true", () => {
     expect(match(job("Chief of Staff", "Mumbai"), now)).not.toBeNull();
-  });
-});
-
-describe("freelance roles", () => {
-  it.each([
-    ["Fractional Head of Growth", "Remote - US"],
-    ["Freelance GTM Engineer", "London, UK"],
-    ["Contract RevOps Consultant (6 months)", ""],
-    ["Part-time HubSpot Admin", "Remote"],
-    ["Fractional CMO / GTM Lead", "New York"],
-    ["AI Automation Consultant (Contract)", "Remote, Europe"],
-    ["Fractional Head of Revenue", "Remote"],
-    ["Freelance Growth Marketer", "Remote"],
-    ["Freelance AI Trainer", "Remote"],
-    ["Freelance AI Evaluator", "Remote"],
-    ["Part-time Content Writer (AI)", "Remote"],
-  ])("keeps %s anywhere and tags it", (title, location) => {
-    expect(match(job(title, location))).toMatchObject({ freelance: true });
-  });
-
-  it.each([
-    ["Contract Software Developer", "Remote"],
-    ["Freelance Sales Executive", "Mumbai"],
-    ["Part-time Data Entry", "Remote"],
-    ["Freelance Video Editor", "Remote"],
-    ["Senior GTM Consultant", "Waltham, Massachusetts, United States"],
-    ["Contract AI Data Annotation Specialist", "Remote"],
-    ["Part-time Revenue Cycle Specialist", "Remote"],
-  ])("drops %s", (title, location) => {
-    expect(match(job(title, location))).toBeNull();
-  });
-
-  it("leaves ordinary roles in the jobs list", () => {
-    expect(match(job("RevOps Manager", "Mumbai"))?.freelance).toBeFalsy();
   });
 });

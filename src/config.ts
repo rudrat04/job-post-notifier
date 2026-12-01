@@ -49,23 +49,13 @@ const filtersSchema = z
     cities: z.array(z.string()).default([]),
     /** Regions a remote job may be limited to and still be accepted. */
     remote_regions: z.array(z.string()).default([]),
+    /** Accept remote jobs whatever country or region they are limited to. */
+    remote_any_region: z.boolean().default(false),
     /** Accept remote jobs that name no country or region at all. */
     remote_anywhere: z.boolean().default(true),
     /** Keep jobs that have no location listed (they are flagged in the email). */
     keep_missing: z.boolean().default(true),
   }),
-  /**
-   * Freelance, contract and fractional roles. A title needs a word from `markers` and
-   * one from `skills`. These skip the location and experience filters (the work is
-   * usually remote, and fractional roles are senior by nature) but not the age filter.
-   */
-  freelance: z
-    .object({
-      markers: z.array(z.string()).min(1),
-      skills: z.array(z.string()).min(1),
-      exclude_title: z.array(z.string()).default([]),
-    })
-    .optional(),
  })
   .refine((f) => f.titles.length > 0 || f.title_combos.length > 0, {
     message: "Set at least one of titles or title_combos",
@@ -82,9 +72,22 @@ const searchSchema = z.object({
       sites: z.array(z.enum(["linkedin", "naukri", "indeed", "glassdoor", "google"])).min(1),
       queries: z.array(z.string()).min(1),
       where: z.array(z.string()).min(1),
-      /** Also run each query as a remote-only search in India. */
-      remote_india: z.boolean().default(true),
+      /** Also run each query as a remote-only search in each of these places. */
+      remote_where: z.array(z.string()).default(["India"]),
       results_per_site: z.number().int().positive().default(20),
+    })
+    .optional(),
+  /**
+   * Free remote-job boards, no key. Remotive is fetched once per run (it asks for at
+   * most ~4 calls a day); Himalayas and Jobicy are searched once per query, using
+   * `queries` here or, if omitted, the main list.
+   */
+  remote_boards: z
+    .object({
+      remotive: z.boolean().default(true),
+      himalayas: z.boolean().default(true),
+      jobicy: z.boolean().default(true),
+      queries: z.array(z.string()).optional(),
     })
     .optional(),
   /** Needs RAPIDAPI_KEY. Own query list and a request cap, as the free tier is small. */

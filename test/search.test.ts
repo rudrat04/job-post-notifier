@@ -99,7 +99,7 @@ describe("JobSpy", () => {
   it("is skipped when the CLI isn't installed, planned when it is", () => {
     const cfg: SearchConfig = {
       queries: ["x"],
-      jobspy: { sites: ["linkedin"], queries: ["a", "b"], where: ["Mumbai", "Pune"], remote_india: true, results_per_site: 10 },
+      jobspy: { sites: ["linkedin"], queries: ["a", "b"], where: ["Mumbai", "Pune"], remote_where: ["India"], results_per_site: 10 },
     };
     const missing = planSearches(cfg, 2, {}, null);
     expect(missing.tasks).toHaveLength(0);
@@ -107,5 +107,45 @@ describe("JobSpy", () => {
     const present = planSearches(cfg, 2, {}, "jobspy");
     expect(present.tasks).toHaveLength(6); // (2 cities + remote India) × 2 queries
     expect(present.tasks.every((t) => t.group === "jobspy")).toBe(true);
+  });
+});
+
+describe("remote boards", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("plans one Remotive call per run and one Himalayas and Jobicy search per query", () => {
+    const cfg: SearchConfig = {
+      queries: ["x"],
+      remote_boards: { remotive: true, himalayas: true, jobicy: true, queries: ["a", "b"] },
+    };
+    const labels = planSearches(cfg, 2, {}).tasks.map((t) => t.label);
+    expect(labels.filter((l) => l.startsWith("Remotive"))).toHaveLength(1);
+    expect(labels.filter((l) => l.startsWith("Himalayas"))).toEqual(['Himalayas "a"', 'Himalayas "b"']);
+    expect(labels.filter((l) => l.startsWith("Jobicy"))).toHaveLength(2);
+  });
+
+  it("reads Remotive jobs as remote, with UTC dates", async () => {
+    const { fetchRemotive } = await import("../src/sources/remote-boards");
+    mockFetch({ jobs: [{ id: 1, url: "https://remotive.com/j/1", title: "Chief of Staff", company_name: "Acme", publication_date: "2026-11-29T18:56:57", candidate_required_location: "USA" }] });
+    const [j] = await fetchRemotive();
+    expect(j).toMatchObject({ source: "remotive", remote: true, location: "Remote (USA)", postedAt: "2026-11-29T18:56:57Z" });
+  });
+
+  it("reads Himalayas jobs, with unix dates and location limits", async () => {
+    const { searchHimalayas } = await import("../src/sources/remote-boards");
+    mockFetch({ jobs: [
+      { guid: "https://himalayas.app/a", title: "GTM Engineer", companyName: "Beta", pubDate: "1795110357", locationRestrictions: [] },
+      { guid: "https://himalayas.app/b", title: "Account Executive", companyName: "Gamma", pubDate: 1795110357, locationRestrictions: ["United States", "Canada"] },
+    ] });
+    const [a, b] = await searchHimalayas("gtm");
+    expect(a).toMatchObject({ source: "himalayas", location: "Remote", url: "https://himalayas.app/a", postedAt: new Date(1795110357000).toISOString() });
+    expect(b.location).toBe("Remote (United States, Canada)");
+  });
+
+  it("reads Jobicy jobs", async () => {
+    const { searchJobicy } = await import("../src/sources/remote-boards");
+    mockFetch({ jobs: [{ id: 7, url: "https://jobicy.com/jobs/7", jobTitle: "Product Marketing Manager", companyName: "Delta", jobGeo: "France,  Germany", pubDate: "2026-12-01T10:29:03+00:00" }] });
+    const [j] = await searchJobicy("product marketing");
+    expect(j).toMatchObject({ source: "jobicy", location: "Remote (France, Germany)", remote: true });
   });
 });

@@ -2,6 +2,7 @@ import type { SearchConfig } from "../config";
 import type { Job } from "../types";
 import { searchJSearch } from "./aggregators";
 import { searchJobspy } from "./jobspy";
+import { fetchRemotive, searchHimalayas, searchJobicy } from "./remote-boards";
 import { searchWorkable } from "./workable-search";
 
 export interface SearchTask {
@@ -31,6 +32,16 @@ export function planSearches(
     }
   }
 
+  if (search.remote_boards) {
+    const rb = search.remote_boards;
+    const queries = rb.queries ?? search.queries;
+    if (rb.remotive) tasks.push({ label: "Remotive (all remote jobs)", run: fetchRemotive });
+    for (const q of queries) {
+      if (rb.himalayas) tasks.push({ label: `Himalayas "${q}"`, run: () => searchHimalayas(q) });
+      if (rb.jobicy) tasks.push({ label: `Jobicy "${q}"`, run: () => searchJobicy(q) });
+    }
+  }
+
   if (search.jsearch) {
     const key = env.RAPIDAPI_KEY;
     if (!key) skipped.push("JSearch (set RAPIDAPI_KEY)");
@@ -55,7 +66,7 @@ export function planSearches(
     else {
       const places = [
         ...js.where.map((where) => ({ where, remote: false })),
-        ...(js.remote_india ? [{ where: "India", remote: true }] : []),
+        ...js.remote_where.map((where) => ({ where, remote: true })),
       ];
       for (const { where, remote } of places)
         for (const q of js.queries)

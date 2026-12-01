@@ -4,37 +4,44 @@
 queries:
   - gtm
   - gtm engineer
-  - revenue operations
-  - revops
-  - marketing operations
-  - marketing automation
   - product marketing
-  - growth operations
-  - business operations
   - strategy and operations
+  - corporate strategy
+  - business strategy
+  - strategic initiatives
   - chief of staff
   - founders office
   - founder's associate
   - ceo office
-  - bizops
-  - corporate strategy
-  - business strategy
-  - strategic initiatives
-  - generalist
-  - new initiatives
-  - hubspot
-  - crm
+  - account executive
+  - founding account executive
+  - associate account executive
   - marketing consultant
   - gtm consultant
   - ai consultant
   - automation consultant
-  - fractional
-  - freelance gtm
-  - freelance automation
 
 # Free, no key. Covers every company hiring through Workable.
 workable:
   locations: [India]
+
+# Free remote-job boards, no key; every job on them is remote, from anywhere.
+# Remotive is fetched once per run (it asks for at most ~4 calls a day, and its
+# free feed is small and 24 hours late). Himalayas and Jobicy are searched once
+# per query below.
+remote_boards:
+  remotive: true
+  himalayas: true
+  jobicy: true
+  queries:
+    - gtm
+    - gtm engineer
+    - product marketing
+    - chief of staff
+    - founders office
+    - strategy and operations
+    - corporate strategy
+    - account executive
 
 # RapidAPI key (JSearch) → RAPIDAPI_KEY. The Basic plan allows 200 requests a month.
 # Each run uses at most max_requests (2 runs a day × 31 days × 3 = 186/month) and
@@ -43,12 +50,12 @@ workable:
 jsearch:
   queries:
     - gtm engineer
-    - revenue operations
     - chief of staff
     - founders office
     - product marketing
+    - account executive
+    - strategy associate
     - gtm consultant
-    - automation consultant
   where: [India]
   max_requests: 3
 
@@ -61,12 +68,12 @@ jobspy:
   queries:
     - gtm
     - gtm engineer
-    - revenue operations
     - strategy operations
-    - marketing operations
     - product marketing
     - chief of staff
     - founders office
+    - account executive
   where: [Mumbai, Bengaluru, Pune, Ahmedabad, Gandhinagar]
-  remote_india: true
+  # Each query is also run as a remote-only search in these places.
+  remote_where: [India, Worldwide]
   results_per_site: 20

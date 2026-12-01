@@ -1,7 +1,7 @@
 # Every entry is a case-insensitive regex fragment, matched as a whole word or phrase.
-# Tuned for ~2 years of experience: GTM engineering, GTM strategy, product marketing,
-# RevOps, chief of staff, founder's office, strategy & ops and generalist roles.
-# Sales-floor operations (sales ops, enablement, process) are deliberately left out.
+# Tuned for ~2 years of experience: chief of staff, founder's office, strategy,
+# GTM engineering, product marketing and account executive roles.
+# RevOps, marketing ops, business ops and sales-floor operations are left out.
 
 # A job title matching ANY of these is kept.
 titles:
@@ -15,52 +15,31 @@ titles:
   - ceo'?s'? office
   - office of (?:the )?(?:md|managing director|chairman|co-?founders?|president)
   - executive office
-  - entrepreneur in residence
-  - eir
-  - special projects
-  # Strategy & ops
-  - biz ?ops
+  # Strategy (special projects only as part of a strategy title, via title_combos)
   - strategy (?:&|and) planning
+  - strategy (?:&|and) operations
   - (?:corporate|business|growth|gtm) strategy
   - strategy (?:analyst|associate|manager)
-  # Generalist and 0-to-1
-  - generalist
-  - new initiatives
-  - zero[- ]to[- ]one
-  - 0 ?(?:to|-|→) ?1
-  - venture builder
-  - launch manager
-  - expansion (?:manager|associate|lead)
-  - city launch
-  - growth (?:associate|analyst)
   # GTM
   - gtm
   - go[- ]to[- ]market
   # Product marketing
   - product marketing
   - pmm
-  # Revenue / sales / marketing operations
-  - rev ?ops
-  - revenue (?:operations|ops)
-  - marketing (?:operations|ops|automation)
-  - business (?:operations|ops)
-  - strategy (?:&|and) operations
-  - crm (?:manager|specialist|administrator|admin|lead|analyst)
+  # Account executive (startup or enterprise; "Senior" ones are dropped below)
+  - account executive
 
 # Mix-and-match: a title is kept when it has a word from EVERY group in a combo,
-# in any order ("Growth Operations Manager", "Operations Manager, Revenue").
+# in any order ("Growth Engineer", "Strategy & Special Projects Associate").
 title_combos:
-  # revenue/sales/marketing/growth + operations-style word
-  - - [revenue, marketing, growth, gtm, crm, hubspot, salesforce, outbound, lead gen(?:eration)?, demand gen(?:eration)?]
-    - [operations, ops, systems, architect, automation, enablement, process(?:es)?, infrastructure]
   # builder-style GTM roles: "Growth Engineer", "Marketing Engineer", "Automation Engineer"
-  - - [growth, revenue, marketing, automation, workflow, crm, no.?code, low.?code, clay]
+  - - [growth, revenue, marketing, automation, workflow, no.?code, low.?code, clay]
     - [engineer]
   # strategy-flavoured business roles
   - - [strategy, strategic]
     - [associate, operations, ops, partner, projects, initiatives]
-  # CRM / outbound tooling owners
-  - - [hubspot, salesforce, crm, outbound, apollo, clay]
+  # outbound tooling owners
+  - - [outbound, apollo, clay]
     - [manager, specialist, lead, architect, owner, consultant, associate, analyst]
   # consultants: "Marketing Consultant", "GTM Consultant", "AI Automation Consultant"
   - - [marketing, gtm, "go[- ]to[- ]market", ai, workflow, automation]
@@ -72,8 +51,11 @@ exclude_title:
   - sales (?:operations|ops|enablement|systems|process(?:es)?|automation)
   # strategy titles that are really content or brand work
   - (?:content|seo|brand|social media|media|creative|communications?|digital) strateg\w*
-  # generalists outside business roles
-  - (?:it|accounting|admin|office|legal|payroll) generalist
+  # freelance and contract roles (fractional ones are kept: "Fractional GTM Lead")
+  - freelancer?
+  - contract(?:or|ual)?
+  - part[- ]time
+  - interim
   - intern(?:ship)?
   - trainee
   - assistant
@@ -127,12 +109,20 @@ exclude_title:
   - designer
 
 # Drop a job if its description matches any of these (keep this list short).
-exclude_description: []
+exclude_description:
+  # In India "Account Executive" often means an accounting job; these words give it away.
+  - tally
+  - gst (?:returns?|filing|compliance)
+  - tds
+  - book-?keeping
+  - accounts (?:payable|receivable)
+  - bank reconciliations?
+  - general ledger
 
 # Drop jobs asking for more than this many years of experience (0 = off). Read from
 # the description ("5+ years", "4-6 years") and from Naukri links ("8-to-13-years").
-# A range counts by its lower end, so "2-5 years" still passes at 3.
-max_experience_years: 3
+# A range counts by its lower end, so "2-5 years" still passes at 2.
+max_experience_years: 2
 
 # If set, the title or description must mention at least one of these.
 include_keywords: []
@@ -163,68 +153,11 @@ locations:
     - apac
     - asia
     - ist
+  # Keep remote jobs wherever they are based ("Remote - US", "Remote, Europe").
+  # When true, remote_regions no longer narrows anything.
+  remote_any_region: true
   # Keep remote jobs that name no country at all ("Remote", "Anywhere").
   remote_anywhere: true
   # Keep jobs with no location listed; they're flagged in the email.
   keep_missing: true
 
-# Freelance, contract and fractional roles, listed in their own section of the email.
-# A title needs a word from `markers` AND one from `skills`. These skip the location,
-# seniority and experience rules above (the work is usually remote, and fractional
-# roles are senior by nature), but still have to be recent.
-freelance:
-  markers:
-    - fractional
-    - freelancer?
-    - contract(?:or|ual)?
-    - part[- ]time
-    - interim
-    - project[- ]based
-    # "consultant" alone is left out: most consultant titles are full-time jobs.
-  skills:
-    - gtm
-    - go[- ]to[- ]market
-    - rev ?ops
-    - revenue (?:operations|ops|growth|strategy|engine|systems)
-    - head of revenue
-    - growth
-    - marketing (?:operations|ops|automation)
-    - product marketing
-    - crm
-    - hubspot
-    - salesforce
-    - clay
-    - outbound
-    - lead gen(?:eration)?
-    - demand gen(?:eration)?
-    - automation
-    - workflow
-    - n8n
-    - zapier
-    - make\.com
-    # "AI" alone also matches data-labelling gigs, so it needs a second word.
-    - ai (?:automation|agents?|workflows?|ops|operations|solutions?|implementation|integration|engineer|builder|strategy|gtm|trainers?|training|evaluators?|writers?|writing)
-    - trainers?
-    - evaluators?
-    - writers?
-    - chief of staff
-    - business operations
-  exclude_title:
-    - intern(?:ship)?
-    - software
-    - developer
-    - data (?:engineer|scientist|entry)
-    - recruit(?:er|ing|ment)?
-    - accountant
-    - finance
-    - legal
-    - nurse
-    - teacher
-    - tutor
-    - (?:sales|business development) (?:executive|representative|rep|associate)
-    - telecaller
-    - customer support
-    # data-labelling gigs (AI trainer, evaluator and writer roles are kept)
-    - annotat\w*
-    - label(?:l)?(?:ing|er)
-    - transcri\w*

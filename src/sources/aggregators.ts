@@ -4,7 +4,7 @@ import type { Job, Source } from "../types";
 
 const REMOTE = /\b(?:remote|work from home|work-from-home|wfh)\b/i;
 
-interface Raw {
+export interface Raw {
   externalId: string;
   company?: string;
   title: string;
@@ -15,7 +15,7 @@ interface Raw {
   remote?: boolean;
 }
 
-function toJob(source: Source, r: Raw): Job {
+export function toJob(source: Source, r: Raw): Job {
   const title = htmlToText(r.title);
   const company = htmlToText(r.company ?? "") || "Unknown company";
   const description = r.description ? htmlToText(r.description) : undefined;
