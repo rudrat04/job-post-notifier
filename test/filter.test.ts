@@ -63,10 +63,23 @@ describe("titles", () => {
     "Corporate Strategy Analyst",
     "Business Strategy Associate",
     "Strategy Manager",
-    "Account Executive",
-    "Founding Account Executive",
-    "Associate Account Executive",
-    "SMB Account Executive",
+    "RevOps Manager",
+    "Rev Ops Analyst",
+    "Revenue Operations Analyst",
+    "Business Operations Associate",
+    "BizOps Analyst",
+    "Strategy & Ops Manager",
+    "Strategy and Operations Associate",
+    "Strategy Operations Analyst",
+    "Sales Enablement Manager",
+    "Revenue Enablement Specialist",
+    "Operations Manager, Revenue",
+    "Enablement Specialist - Sales",
+    "Sales Operations Associate",
+    "Sales Ops Analyst",
+    "Marketing Operations Manager",
+    "Marketing Ops Specialist",
+    "Operations Associate - Marketing",
     "Fractional GTM Lead",
     "Fractional Chief of Staff",
   ])("keeps %s", (title) => {
@@ -77,26 +90,13 @@ describe("titles", () => {
     "Software Engineer",
     "Senior Product Marketing Manager",
     "Sr. Revenue Operations Manager",
-    "Senior Account Executive",
     "Business Growth Executive",
     "Sales Growth Manager",
     "Customer Growth Associate",
     "Head of Growth Marketing",
     "Senior Growth Manager",
-    "Enterprise Account Executive",
-    "Account Executive - Enterprise",
-    "Strategic Account Executive, Defence",
-    "Named Account Executive - Automotive Industry",
-    "Territory Account Executive - IT/ITES",
-    "Mid-Market Account Executive",
-    "Walk-in || Account Executive",
     "Strategy Manager III",
-    "Revenue Operations Analyst",
-    "RevOps Manager",
-    "Marketing Operations Manager",
     "Marketing Automation Specialist",
-    "Business Operations Associate",
-    "BizOps Analyst",
     "CRM Manager",
     "HubSpot Specialist",
     "Business Generalist",
@@ -105,7 +105,6 @@ describe("titles", () => {
     "Entrepreneur in Residence",
     "Special Projects Manager",
     "Freelance GTM Engineer",
-    "Account Executive (Contract)",
     "Growth Marketing Intern",
     "VP Growth",
     "Head of Growth",
@@ -126,15 +125,15 @@ describe("titles", () => {
     "Engineer - Sales",
     "FP&A Manager – Revenue Operations",
     "Bangalore Career Fair - Sales Enablement Specialist",
-    "Sales Operations Associate",
     "Sales Process Architect",
-    "Sales Enablement Manager",
-    "Sales Ops Analyst",
     "Content Strategy Manager",
     "Brand Strategy Associate",
     "HR Generalist",
     "IT Generalist",
     "Executive Assistant to CEO",
+    "Account Executive",
+    "Founding Account Executive",
+    "Walk-in || Sales Enablement",
   ])("drops %s", (title) => {
     expect(match(job(title, "Mumbai"))).toBeNull();
   });
@@ -158,14 +157,8 @@ describe("titles", () => {
     expect(d("No experience stated")).not.toBeNull();
   });
 
-  it("drops accounting jobs titled Account Executive", () => {
-    const d = (description: string) => match(job("Account Executive", "Ahmedabad", { description }));
-    expect(d("Maintain books in Tally, file GST returns and handle TDS")).toBeNull();
-    expect(d("Own the full sales cycle with mid-market SaaS buyers")).not.toBeNull();
-  });
-
   it("drops jobs whose stated pay is below the floor", () => {
-    const pay = (salary: Job["salary"]) => match(job("Account Executive", "Mumbai", { salary }));
+    const pay = (salary: Job["salary"]) => match(job("RevOps Manager", "Mumbai", { salary }));
     expect(pay({ min: 240000, max: 300000, currency: "INR", interval: "yearly" })).toBeNull();
     expect(pay({ min: 20000, max: 30000, currency: "INR", interval: "monthly" })).toBeNull();
     expect(pay({ min: 500000, max: 900000, currency: "INR", interval: "yearly" })).not.toBeNull();

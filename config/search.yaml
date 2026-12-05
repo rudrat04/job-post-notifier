@@ -21,9 +21,12 @@ queries:
   - founders office
   - founder's associate
   - ceo office
-  - account executive
-  - founding account executive
-  - associate account executive
+  - revops
+  - revenue operations
+  - business operations
+  - sales enablement
+  - sales operations
+  - marketing operations
   - marketing consultant
   - gtm consultant
   - ai consultant
@@ -53,7 +56,12 @@ remote_boards:
     - founders office
     - strategy and operations
     - corporate strategy
-    - account executive
+    - revops
+    - revenue operations
+    - business operations
+    - sales enablement
+    - sales operations
+    - marketing operations
 
 # RapidAPI key (JSearch) → RAPIDAPI_KEY. The Basic plan allows 200 requests a month.
 # Each run uses at most max_requests (2 runs a day × 31 days × 3 = 186/month) and
@@ -68,7 +76,12 @@ jsearch:
     - chief of staff
     - founders office
     - product marketing
-    - account executive
+    - revops
+    - revenue operations
+    - business operations
+    - sales enablement
+    - sales operations
+    - marketing operations
     - strategy associate
     - gtm consultant
   where: [India]
@@ -90,7 +103,12 @@ jobspy:
     - product marketing
     - chief of staff
     - founders office
-    - account executive
+    - revops
+    - revenue operations
+    - business operations
+    - sales enablement
+    - sales operations
+    - marketing operations
   where: [Mumbai, Bengaluru, Pune, Ahmedabad, Gandhinagar]
   # Each query is also run as a remote-only search in these places.
   remote_where: [India, Worldwide]

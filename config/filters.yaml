@@ -1,7 +1,6 @@
 # Every entry is a case-insensitive regex fragment, matched as a whole word or phrase.
 # Tuned for ~2 years of experience: chief of staff, founder's office, strategy,
-# GTM engineering, product marketing and account executive roles.
-# RevOps, marketing ops, business ops and sales-floor operations are left out.
+# GTM engineering, product marketing, RevOps, business, sales and marketing ops, and sales enablement roles.
 
 # A job title matching ANY of these is kept.
 titles:
@@ -17,9 +16,16 @@ titles:
   - executive office
   # Strategy (special projects only as part of a strategy title, via title_combos)
   - strategy (?:&|and) planning
-  - strategy (?:&|and) operations
   - (?:corporate|business|growth|gtm) strategy
   - strategy (?:analyst|associate|manager)
+  # RevOps, business, sales and marketing ops, strategy & ops, sales enablement
+  - rev ?ops
+  - revenue (?:operations|ops|enablement|strategy)
+  - biz ?ops
+  - business (?:operations|ops)
+  - strategy (?:and |& ?)?(?:operations|ops)
+  - sales enablement
+  - (?:sales|marketing) (?:operations|ops)
   # GTM
   - gtm
   - go[- ]to[- ]market
@@ -31,8 +37,6 @@ titles:
   - growth (?:&|and) (?:strategy|marketing|partnerships|operations|ops|analytics)
   - (?:strategy|marketing|partnerships) (?:&|and) growth
   - (?:associate|analyst|manager|lead|marketer)\s*[,\-–|]\s*growth
-  # Account executive (startup or enterprise; "Senior" ones are dropped below)
-  - account executive
 
 # Mix-and-match: a title is kept when it has a word from EVERY group in a combo,
 # in any order ("Growth Engineer", "Strategy & Special Projects Associate").
@@ -40,6 +44,13 @@ title_combos:
   # builder-style GTM roles: "Growth Engineer", "Marketing Engineer", "Automation Engineer"
   - - [growth, revenue, marketing, automation, workflow, no.?code, low.?code, clay]
     - [engineer]
+  # reordered titles: "Operations Manager, Revenue", "Enablement Specialist - Sales"
+  - - [revenue]
+    - [operations, ops, enablement]
+  - - [sales]
+    - [operations, ops, enablement]
+  - - [marketing]
+    - [operations, ops]
   # strategy-flavoured business roles
   - - [strategy, strategic]
     - [associate, operations, ops, partner, projects, initiatives]
@@ -53,7 +64,7 @@ title_combos:
 # Drop a job if its title matches any of these.
 exclude_title:
   # sales-floor operations
-  - sales (?:operations|ops|enablement|systems|process(?:es)?|automation)
+  - sales (?:systems|process(?:es)?|automation)
   # strategy titles that are really content or brand work
   - (?:content|seo|brand|social media|media|creative|communications?|digital) strateg\w*
   # freelance and contract roles (fractional ones are kept: "Fractional GTM Lead")
@@ -73,9 +84,6 @@ exclude_title:
   - director
   # level III and up ("Strategy Manager III")
   - (?:iii|iv)
-  # account executive segments that want 5+ years of closing
-  - (?:enterprise|strategic|named|major|key|global|mid[- ]?market|territory|corporate|federal|public sector)\b.*\baccount executive
-  - account executive\b.*\b(?:enterprise|strategic|named|major|key|global|mid[- ]?market|territory|corporate|federal|public sector)
   # "growth" in sales-floor and account-management titles
   - (?:business|sales|customer|client|channel|revenue) growth
   # walk-in drives are high-volume clerical and sales-floor hiring
@@ -123,15 +131,7 @@ exclude_title:
   - designer
 
 # Drop a job if its description matches any of these (keep this list short).
-exclude_description:
-  # In India "Account Executive" often means an accounting job; these words give it away.
-  - tally
-  - gst (?:returns?|filing|compliance)
-  - tds
-  - book-?keeping
-  - accounts (?:payable|receivable)
-  - bank reconciliations?
-  - general ledger
+exclude_description: []
 
 # Drop jobs asking for more than this many years of experience (0 = off). Read from
 # the description ("5+ years", "4-6 years") and from Naukri links ("8-to-13-years").
